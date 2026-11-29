@@ -55,7 +55,7 @@ Le card della sezione «Press» si leggono dalla tabella `news` del progetto Sup
 - **Database e permessi**: `supabase/schema.sql` (tabella `news`, tabella `admins` con le email autorizzate, regole di accesso, cartella foto `news`). Va eseguito una volta nel SQL Editor di Supabase.
 - **Nuovo utente**: Supabase → Authentication → Users → Add user (con "Auto Confirm"), poi `insert into public.admins (email) values ('…');`. Le registrazioni libere sono disattivate (Authentication → Sign In / Providers → Email → "Allow new users to sign up" spento). Se si usano link di conferma, aggiungere `https://www.fuziajammali.com` in Authentication → URL Configuration.
 - `admin/vendor/supabase.js` è la libreria `@supabase/supabase-js` 2.117.0 (build UMD), inclusa nel repo per non dipendere da CDN.
-- **Piano gratuito**: il progetto va in pausa dopo circa una settimana senza attività; il sito ripiega su `data/news.json` (da tenere allineato) finché non si riattiva. Per un uso stabile valutare il piano a pagamento.
+- **Piano gratuito**: il progetto andrebbe in pausa dopo circa una settimana senza attività. Per evitarlo `.github/workflows/keep-alive.yml` legge le notizie due volte a settimana (lunedì e giovedì) con la chiave pubblica; se la lettura fallisce l'esecuzione risulta in errore e GitHub avvisa via email. **GitHub disattiva le esecuzioni programmate dopo 60 giorni senza attività nel repository** (manda prima una email): in quel caso basta riattivarle da Actions o fare una modifica qualsiasi. Il sito ripiega comunque su `data/news.json` (da tenere allineato) se il database non risponde. Per un uso più stabile, piano a pagamento.
 - Le notizie non sono tradotte in inglese (servirebbero campi `_en` e un aggiornamento di `/admin/`).
 
 ## Versione inglese

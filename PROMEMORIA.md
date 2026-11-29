@@ -25,7 +25,7 @@ Modifiche semplici: su GitHub si apre il file con la matita (Edit) per i testi, 
 ## Da fare / aperto
 1. **Partita IVA e dati societari** nel footer: da chiedere ai clienti (unica richiesta aperta). Nel footer c'è la riga `Jammali Faouzia` (classe `.legal` in `index.html`).
 2. Privacy e cookie policy sono bozze: da far validare dal consulente dei clienti quando possibile. Vanno aggiornate se cambiano hosting, database, posta o si aggiungono strumenti di terzi.
-3. Opzionali, non richiesti: versione inglese del video dell'hero (ha il testo italiano dentro), notizie in inglese (campi `_en` in Supabase e in `/admin/`), eventuale modulo con invio vero (servizio esterno, da dichiarare nelle policy), piano a pagamento di Supabase (il gratuito va in pausa dopo ~1 settimana senza attività; il sito ripiega su `data/news.json`).
+3. Opzionali, non richiesti: versione inglese del video dell'hero (ha il testo italiano dentro), notizie in inglese (campi `_en` in Supabase e in `/admin/`), eventuale modulo con invio vero (servizio esterno, da dichiarare nelle policy), piano a pagamento di Supabase. Il piano gratuito andrebbe in pausa dopo ~1 settimana senza attività: lo evita il controllo automatico `.github/workflows/keep-alive.yml` (lunedì e giovedì; GitHub lo disattiva dopo 60 giorni senza attività nel repository, con email di preavviso: riattivarlo da Actions). In caso di pausa il sito ripiega su `data/news.json`.
 4. Il repository è pubblico e la sua cronologia contiene l'indirizzo di casa del titolare (commit delle prime PR privacy): deciso di lasciarla così.
 
 ## Note per i controlli

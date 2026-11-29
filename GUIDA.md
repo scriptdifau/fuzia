@@ -69,7 +69,7 @@ Il sito usa **Cloudflare Web Analytics**: conta le visite, le pagine viste e la 
 | Problema | Cosa controllare / fare |
 |---|---|
 | Ho cambiato qualcosa ma non lo vedo | Aspettare un minuto e ricaricare con Ctrl+Maiusc+R o da finestra privata. |
-| Le notizie non compaiono o sono vecchie | Il piano gratuito del database va in pausa dopo circa una settimana senza visite. Il sito mostra allora le notizie di riserva. Scrivere a Fausto: si riattiva in pochi minuti. |
+| Le notizie non compaiono o sono vecchie | Un controllo automatico tiene attivo il database due volte a settimana. Se nonostante questo le notizie mancano, il sito mostra quelle di riserva. Scrivere a Fausto: il database si riattiva in pochi minuti. |
 | Il sito non si apre o dice «errore» | Verificare da telefono con i dati mobili (non Wi-Fi). Se non va nemmeno così, scrivere a Fausto: può essere un problema del dominio o di GitHub. |
 | Le email non arrivano più | Quasi certamente sono stati toccati i record di posta nel pannello DNS del dominio su Wix. Non cambiare nulla e scrivere a Fausto. |
 | Il modulo non apre la posta | Normale se la persona non ha un programma di posta: usare l'indirizzo scritto in fondo alla pagina. |
@@ -89,7 +89,7 @@ Il sito usa **Cloudflare Web Analytics**: conta le visite, le pagine viste e la 
 | Dominio fuziajammali.com (Wix) | Si rinnova ogni anno sul pannello di Wix: controllare la scadenza e tenere attivo il rinnovo automatico. |
 | Posta (Microsoft) | Già in essere, indipendente dal sito. |
 | Hosting del sito (GitHub Pages) | Gratuito. |
-| Notizie (Supabase) | Gratuito. Se serve più stabilità c'è un piano a pagamento (indicativamente 25 dollari al mese). |
+| Notizie (Supabase) | Gratuito, tenuto attivo da un controllo automatico su GitHub. Se serve più stabilità c'è un piano a pagamento (indicativamente 25 dollari al mese). |
 | Statistiche (Cloudflare) | Gratuito. |
 
 ## Contatti per modifiche e problemi

@@ -1,13 +1,11 @@
 /* Gestione news – pagina /admin/
-   Accesso con email e password (Supabase Auth). Le regole di accesso del database (supabase/schema.sql)
-   permettono di scrivere solo agli indirizzi nella tabella "admins". */
+   Parla con il servizio api/admin.php (accesso con email e password, sessione sul server). */
 (function () {
   'use strict';
 
-  var cfg = window.FUZIA || {};
   var $ = function (id) { return document.getElementById(id); };
-  var sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
-  var BUCKET = 'news';
+  var API = '../api/admin.php';
+  var csrf = '';
   var items = [];
   var editing = null;          // riga in modifica (null = nuova)
 
@@ -16,45 +14,61 @@
     $('user').hidden = (view === 'login');
   }
   function say(id, text, kind) { var m = $(id); m.textContent = text || ''; m.className = 'msg' + (kind ? ' ' + kind : ''); }
-  function human(err) {
-    var m = (err && err.message) || String(err);
-    if (/Invalid login/i.test(m)) { return 'Email o password non corrette.'; }
-    if (/row-level security|permission denied|not authorized/i.test(m)) { return 'Questo account non è autorizzato a modificare le news.'; }
-    return m;
+  function human(err) { return (err && err.message) || String(err); }
+
+  /* chiamata al servizio: GET semplice, POST con JSON (o FormData) e codice di protezione */
+  async function api(action, data, form) {
+    var opt = { method: data || form ? 'POST' : 'GET', credentials: 'same-origin', headers: {} };
+    if (opt.method === 'POST') { opt.headers['X-CSRF-Token'] = csrf; }
+    if (form) { opt.body = form; }
+    else if (data) { opt.headers['Content-Type'] = 'application/json'; opt.body = JSON.stringify(data); }
+    var r;
+    try { r = await fetch(API + '?a=' + action, opt); } catch (e) { throw new Error('Connessione non riuscita.'); }
+    var j = null;
+    try { j = await r.json(); } catch (e) { /* risposta non JSON */ }
+    if (r.status === 401 && action !== 'login') { items = []; show('login'); throw new Error((j && j.error) || 'Accedi per continuare.'); }
+    if (!r.ok) { throw new Error((j && j.error) || 'Errore del server (' + r.status + ').'); }
+    return j;
   }
 
   /* ---------- accesso ---------- */
   async function start() {
-    var s = (await sb.auth.getSession()).data.session;
-    if (!s) { show('login'); return; }
-    $('user-email').textContent = s.user.email;
-    var ok = await sb.rpc('is_admin');
-    if (ok.error || ok.data !== true) {
+    try {
+      var me = await api('me');
+      csrf = me.csrf;
+      if (!me.user) { show('login'); return; }
+      $('user-email').textContent = me.user;
+      show('list-view');
+      load();
+    } catch (e) {
       show('login');
-      say('login-msg', 'Questo account (' + s.user.email + ') non è autorizzato. Chiedi di aggiungerlo all’elenco admin.', 'err');
-      await sb.auth.signOut();
-      return;
+      say('login-msg', human(e), 'err');
     }
-    show('list-view');
-    load();
   }
   $('login-form').addEventListener('submit', async function (e) {
     e.preventDefault();
     say('login-msg', 'Accesso in corso…');
-    var r = await sb.auth.signInWithPassword({ email: $('login-email').value.trim(), password: $('login-pass').value });
-    if (r.error) { say('login-msg', human(r.error), 'err'); return; }
-    $('login-pass').value = '';
-    say('login-msg', '');
-    start();
+    try {
+      var r = await api('login', { email: $('login-email').value.trim(), password: $('login-pass').value });
+      csrf = r.csrf;
+      $('login-pass').value = '';
+      say('login-msg', '');
+      $('user-email').textContent = r.user;
+      show('list-view');
+      load();
+    } catch (err) { say('login-msg', human(err), 'err'); }
   });
-  $('logout').addEventListener('click', async function () { await sb.auth.signOut(); items = []; show('login'); });
+  $('logout').addEventListener('click', async function () {
+    try { await api('logout', {}); } catch (e) { /* comunque si esce */ }
+    items = []; show('login'); start();
+  });
 
   /* ---------- elenco ---------- */
   async function load() {
     say('list-msg', 'Caricamento…');
-    var r = await sb.from('news').select('*').order('posizione', { ascending: true }).order('created_at', { ascending: false });
-    if (r.error) { say('list-msg', human(r.error), 'err'); return; }
-    items = r.data;
+    try {
+      items = (await api('list')).items;
+    } catch (err) { say('list-msg', human(err), 'err'); return; }
     say('list-msg', items.length ? '' : 'Nessuna news: premi “Nuova news”.');
     render();
   }
@@ -97,31 +111,23 @@
     if (j < 0 || j >= items.length) { return; }
     var a = items.slice(); var t = a[i]; a[i] = a[j]; a[j] = t;
     say('list-msg', 'Salvataggio ordine…');
-    var jobs = [];
-    a.forEach(function (it, k) { if (it.posizione !== k) { jobs.push(sb.from('news').update({ posizione: k }).eq('id', it.id)); } });
-    // posizioni uniche 0..n-1: aggiorna tutte quelle che cambiano
-    var res = await Promise.all(jobs);
-    var bad = res.find(function (r) { return r.error; });
-    if (bad) { say('list-msg', human(bad.error), 'err'); return; }
+    try { await api('reorder', { ids: a.map(function (it) { return it.id; }) }); } catch (err) { say('list-msg', human(err), 'err'); return; }
     load();
   }
+  function payload(it, over) {
+    var d = { id: it.id, testata: it.testata, titolo: it.titolo, descrizione: it.descrizione, link: it.link, immagine: it.immagine, visibile: it.visibile };
+    for (var k in over) { d[k] = over[k]; }
+    return d;
+  }
   async function toggle(it) {
-    var r = await sb.from('news').update({ visibile: !it.visibile }).eq('id', it.id);
-    if (r.error) { say('list-msg', human(r.error), 'err'); return; }
+    try { await api('save', payload(it, { visibile: !it.visibile })); } catch (err) { say('list-msg', human(err), 'err'); return; }
     load();
   }
   async function remove(it) {
     if (!window.confirm('Eliminare questa news?\n\n' + it.titolo)) { return; }
-    var r = await sb.from('news').delete().eq('id', it.id);
-    if (r.error) { say('list-msg', human(r.error), 'err'); return; }
-    removeFile(it.immagine);
+    try { await api('delete', { id: it.id }); } catch (err) { say('list-msg', human(err), 'err'); return; }
     load();
   }
-  function storagePath(url) {
-    var base = cfg.supabaseUrl + '/storage/v1/object/public/' + BUCKET + '/';
-    return url && url.indexOf(base) === 0 ? decodeURIComponent(url.slice(base.length)) : '';
-  }
-  function removeFile(url) { var p = storagePath(url); if (p) { sb.storage.from(BUCKET).remove([p]); } }
 
   /* ---------- modifica ---------- */
   $('new').addEventListener('click', function () { openEditor(null); });
@@ -162,9 +168,6 @@
       img.src = url;
     });
   }
-  function slug(s) {
-    return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40) || 'news';
-  }
 
   $('edit-form').addEventListener('submit', async function (e) {
     e.preventDefault();
@@ -179,28 +182,19 @@
         titolo: titolo,
         descrizione: $('f-descrizione').value.trim() || null,
         link: link || null,
+        immagine: editing ? editing.immagine : null,
         visibile: $('f-visibile').checked
       };
-      var oldImage = editing ? editing.immagine : null;
+      if (editing) { row.id = editing.id; }
       var file = $('f-file').files[0];
       if (file) {
         say('edit-msg', 'Caricamento foto…');
         var blob = await squareJpeg(file);
-        var path = Date.now() + '-' + slug(titolo) + '.jpg';
-        var up = await sb.storage.from(BUCKET).upload(path, blob, { contentType: 'image/jpeg', cacheControl: '31536000' });
-        if (up.error) { throw up.error; }
-        row.immagine = sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+        var fd = new FormData();
+        fd.append('file', blob, 'foto.jpg');
+        row.immagine = (await api('upload', null, fd)).immagine;
       }
-      var r;
-      if (editing) {
-        r = await sb.from('news').update(row).eq('id', editing.id);
-      } else {
-        var first = items.length ? Math.min.apply(null, items.map(function (x) { return x.posizione; })) : 1;
-        row.posizione = first - 1;                                   // la nuova news va in cima
-        r = await sb.from('news').insert(row);
-      }
-      if (r.error) { throw r.error; }
-      if (file && oldImage) { removeFile(oldImage); }
+      await api('save', row);
       show('list-view'); load();
     } catch (err) {
       say('edit-msg', human(err), 'err');
@@ -209,6 +203,5 @@
     }
   });
 
-  sb.auth.onAuthStateChange(function (ev) { if (ev === 'SIGNED_OUT') { show('login'); } });
   start();
 })();

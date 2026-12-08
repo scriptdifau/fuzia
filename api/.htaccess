@@ -1,0 +1,5 @@
+# Dalla cartella api/ si raggiungono da browser solo news.php (pubblico) e admin.php (area riservata).
+<FilesMatch "^(lib\.php|config\.php|config\.sample\.php|create-admin\.php|.*\.sql)$">
+Require all denied
+</FilesMatch>
+Options -Indexes

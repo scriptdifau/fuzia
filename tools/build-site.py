@@ -2,6 +2,7 @@
 
     python tools/build-site.py            -> _site/
     python tools/build-site.py DIR
+    python tools/build-site.py _site --senza-php     (GitHub Pages: non pubblica la cartella api/, che richiede PHP)
 
 Fa gli stessi passaggi della pubblicazione su GitHub Pages (.github/workflows/pages.yml usa questo script):
   1. copia i file del repository (solo quelli versionati), esclusi documenti interni e strumenti;
@@ -16,9 +17,14 @@ import subprocess
 import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
-OUT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(ROOT, '_site')
+ARGS = [a for a in sys.argv[1:] if not a.startswith('--')]
+OUT = os.path.abspath(ARGS[0]) if ARGS else os.path.join(ROOT, '_site')
 EXCLUDE = {'.github', 'design', 'tools', 'i18n', 'supabase', 'consegna', '_site',
            'README.md', 'PROMEMORIA.md', 'GUIDA.md', '.gitignore'}
+
+
+if '--senza-php' in sys.argv:
+    EXCLUDE.add('api')
 
 
 def run(*cmd):

@@ -20,3 +20,7 @@ __pycache__/
 
 # consegne locali (guida Word ecc.)
 /consegna/
+
+# dati di collegamento al database e foto caricate da /admin/: stanno solo sul server
+/api/config.php
+/uploads/

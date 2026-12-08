@@ -7,6 +7,7 @@ name: Pubblica su hosting tradizionale (FTP)
 #   FTP_USER      nome utente FTP
 #   FTP_PASSWORD  password FTP
 #   FTP_DIR       cartella del sito sul server (es. /public_html oppure /www)
+# Non vengono mai toccati sul server: api/config.php (dati del database) e uploads/ (foto caricate da /admin/).
 # Le credenziali non vanno mai scritte nel repository.
 on:
   workflow_dispatch:
@@ -43,4 +44,12 @@ jobs:
           sudo apt-get install -y -qq lftp >/dev/null
           OPT="--reverse --parallel=4 --only-newer --verbose=1"
           if [ "$DEL" = "true" ]; then OPT="$OPT --delete"; fi
-          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "set ftp:ssl-force true; set ssl:verify-certificate yes; set sftp:auto-confirm yes; mirror $OPT _site \"$FTP_DIR\"; bye"
+          cat > /tmp/deploy.lftp <<EOS
+          set ftp:ssl-force true
+          set ssl:verify-certificate yes
+          set sftp:auto-confirm yes
+          mirror $OPT --exclude '^uploads/' --exclude '^api/config\.php\$' _site "$FTP_DIR"
+          bye
+          EOS
+          sed -i 's/^ *//' /tmp/deploy.lftp
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -f /tmp/deploy.lftp

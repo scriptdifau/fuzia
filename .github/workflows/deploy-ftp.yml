@@ -2,7 +2,8 @@ name: Pubblica su hosting tradizionale (FTP)
 
 # Si avvia SOLO a mano (Actions → "Pubblica su hosting tradizionale (FTP)" → Run workflow).
 # Prima vanno inseriti i dati dell'hosting in Settings → Secrets and variables → Actions → Secrets:
-#   FTP_HOST      indirizzo del server FTP (es. ftp.nomehosting.it)
+#   FTP_HOST      indirizzo del server con il tipo di connessione: sftp://server.nomehosting.it (consigliato, se l'hosting offre SFTP/SSH)
+#                 oppure ftp://ftp.nomehosting.it (FTP con TLS). Senza prefisso si usa FTP.
 #   FTP_USER      nome utente FTP
 #   FTP_PASSWORD  password FTP
 #   FTP_DIR       cartella del sito sul server (es. /public_html oppure /www)
@@ -30,7 +31,7 @@ jobs:
         run: |
           pip install --quiet pillow
           python tools/build-site.py _site
-      - name: Carica sul server (FTP con TLS)
+      - name: Carica sul server (SFTP o FTP con TLS)
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
           FTP_USER: ${{ secrets.FTP_USER }}
@@ -42,4 +43,4 @@ jobs:
           sudo apt-get install -y -qq lftp >/dev/null
           OPT="--reverse --parallel=4 --only-newer --verbose=1"
           if [ "$DEL" = "true" ]; then OPT="$OPT --delete"; fi
-          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "set ftp:ssl-force true; set ssl:verify-certificate yes; mirror $OPT _site \"$FTP_DIR\"; bye"
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "set ftp:ssl-force true; set ssl:verify-certificate yes; set sftp:auto-confirm yes; mirror $OPT _site \"$FTP_DIR\"; bye"

@@ -1,0 +1,45 @@
+name: Pubblica su hosting tradizionale (FTP)
+
+# Si avvia SOLO a mano (Actions → "Pubblica su hosting tradizionale (FTP)" → Run workflow).
+# Prima vanno inseriti i dati dell'hosting in Settings → Secrets and variables → Actions → Secrets:
+#   FTP_HOST      indirizzo del server FTP (es. ftp.nomehosting.it)
+#   FTP_USER      nome utente FTP
+#   FTP_PASSWORD  password FTP
+#   FTP_DIR       cartella del sito sul server (es. /public_html oppure /www)
+# Le credenziali non vanno mai scritte nel repository.
+on:
+  workflow_dispatch:
+    inputs:
+      cancella_file_vecchi:
+        description: "Cancella dal server i file che non esistono più nel sito (attenzione: solo se la cartella contiene soltanto il sito)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Costruisce il sito
+        run: |
+          pip install --quiet pillow
+          python tools/build-site.py _site
+      - name: Carica sul server (FTP con TLS)
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ secrets.FTP_DIR }}
+          DEL: ${{ inputs.cancella_file_vecchi }}
+        run: |
+          test -n "$FTP_HOST" && test -n "$FTP_USER" && test -n "$FTP_PASSWORD" && test -n "$FTP_DIR" || { echo "Mancano i dati dell'hosting (vedi il commento in cima al file)"; exit 1; }
+          sudo apt-get install -y -qq lftp >/dev/null
+          OPT="--reverse --parallel=4 --only-newer --verbose=1"
+          if [ "$DEL" = "true" ]; then OPT="$OPT --delete"; fi
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "set ftp:ssl-force true; set ssl:verify-certificate yes; mirror $OPT _site \"$FTP_DIR\"; bye"

@@ -20,7 +20,15 @@ env = dict(os.environ, FUZIA_CONFIG=cfgf)
 PASSWORD = 'prova-password-123'
 r = subprocess.run([PHP] + FLAGS + [os.path.join(site, 'api', 'create-admin.php'), 'Prova@Esempio.it'], input=PASSWORD + '\n', text=True, capture_output=True, env=env)
 assert 'Utente creato' in r.stdout, r.stdout + r.stderr
-srv = subprocess.Popen([PHP] + FLAGS + ['-S', '127.0.0.1:8770', '-t', site], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+# password da file (per hosting senza SSH): creato con 'File@Esempio.it', file cancellato dopo l'uso; troppo corta rifiutata
+pwf = os.path.join(tmp, 'pw.txt')
+open(pwf, 'w').write('password-da-file-123\n')
+r = subprocess.run([PHP] + FLAGS + [os.path.join(site, 'api', 'create-admin.php'), 'File@Esempio.it', pwf], text=True, capture_output=True, env=env)
+assert 'Utente creato' in r.stdout and not os.path.exists(pwf), r.stdout + r.stderr
+open(pwf, 'w').write('corta\n')
+r = subprocess.run([PHP] + FLAGS + [os.path.join(site, 'api', 'create-admin.php'), 'Corta@Esempio.it', pwf], text=True, capture_output=True, env=env)
+assert r.returncode == 1 and 'troppo corta' in r.stderr and not os.path.exists(pwf), r.stdout + r.stderr
+srv =subprocess.Popen([PHP] + FLAGS + ['-S', '127.0.0.1:8770', '-t', site], env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1.5)
 B = 'http://127.0.0.1:8770/'
 ok = fail = 0

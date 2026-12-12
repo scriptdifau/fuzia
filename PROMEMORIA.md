@@ -12,7 +12,7 @@ Aggiornato all'8 dicembre 2026. Serve per riprendere il lavoro in una nuova sess
 1. I clienti acquistano il piano (Cloud Low Cost 01 basta: ~26 € + IVA all'anno) senza trasferire il dominio e senza usare la posta di VHosting.
 2. Plesk: creare database e utente MariaDB; phpMyAdmin → importare `api/schema.sql` e `api/seed.sql`. Creare `api/config.php` sul server da `api/config.sample.php` (credenziali solo lì).
 3. Segreti di GitHub (Settings → Secrets and variables → Actions): `FTP_HOST` (es. `sftp://…`), `FTP_USER`, `FTP_PASSWORD`, `FTP_DIR`. Unire questa PR in `main`, avviare «Pubblica su hosting tradizionale (FTP)» da Actions.
-4. Creare gli utenti di `/admin/` (`php api/create-admin.php email` da SSH) e provare: `…/api/news.php`, `/admin/`, home e `/en/` sull'indirizzo provvisorio di VHosting.
+4. Creare gli utenti di `/admin/` (`php api/create-admin.php email [file-password]`: da SSH oppure, senza SSH, da Plesk → Attività pianificate con la password in un file fuori da `httpdocs`, vedi README) e provare: `…/api/news.php`, `/admin/`, home e `/en/` sull'indirizzo provvisorio di VHosting.
 5. Cambiare i DNS nel pannello Wix: `www` e dominio senza www verso VHosting, **senza toccare MX, SPF e verifiche**; attivare il certificato SSL in Plesk (per `www` e senza www).
 6. Controllare a mano home, `/en/`, privacy, cookie, `/admin/`, reindirizzamenti HTTP→HTTPS e non-www→www.
 7. Dopo qualche giorno senza problemi: disattivare GitHub Pages (Settings → Pages), eliminare il progetto Supabase `kmjaocqnzkqdfcgymbcl`, aggiornare la guida (`GUIDA.md` e il Word in `consegna/`).

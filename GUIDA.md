@@ -1,6 +1,6 @@
 # Il sito di Fuzia Jammali – Guida per chi lo segue
 
-*Aggiornata a novembre 2026 · www.fuziajammali.com*
+*Aggiornata a dicembre 2026 · www.fuziajammali.com*
 
 Il sito è online e funziona. **Non serve fare nulla perché resti online**: non ci sono programmi da aggiornare né abbonamenti da rinnovare per il sito in sé (restano il dominio e la posta, vedi più sotto). Questa guida spiega com'è fatto, dove sta ogni cosa e cosa fare quando serve cambiare qualcosa.
 
@@ -28,11 +28,12 @@ Il sito è online e funziona. **Non serve fare nulla perché resti online**: non
 
 Le tre card sotto il titolo «Press» si cambiano da un pannello, senza toccare il sito.
 
-1. Aprire **www.fuziajammali.com/admin/** e accedere con email e password (le credenziali le dà Fausto).
+1. Aprire **www.fuziajammali.com/admin/** e accedere con email e password (l'email è info@fuziajammali.com; la password la manda Fausto in un messaggio a parte).
 2. **Aggiungere** una notizia: scrivere testata (es. «Vanity Fair»), titolo, descrizione, il link all'articolo e caricare una foto. La foto viene ritagliata quadrata e ridimensionata in automatico.
 3. **Modificare, nascondere o eliminare** una notizia dall'elenco. «Nascondere» la toglie dal sito senza cancellarla, «eliminare» la cancella.
 4. **Cambiare l'ordine** con le frecce ↑ ↓: la prima voce è la card in alto a sinistra.
 5. Le modifiche compaiono sul sito subito, ricaricando la pagina.
+6. **Cambiare la password**: in alto, accanto a «Esci», c'è il pulsante **Cambia password**. Servono la password attuale e la nuova (almeno 12 caratteri, al massimo 72). Conviene farlo al primo accesso e conservare la password in un gestore di password. Dopo 8 tentativi sbagliati l'accesso si blocca per 15 minuti.
 
 > Le notizie sono solo in italiano (anche nella versione inglese del sito). Se servono in inglese va aggiunto un campo al pannello: chiedere a Fausto.
 
@@ -45,7 +46,7 @@ Queste modifiche si fanno sui file del sito e le fa Fausto. Per chiederle basta 
 - **Video** in apertura: oggi ha il testo italiano scritto dentro. Per la versione inglese serve un video con il testo tradotto.
 - **Traduzioni inglesi**: stanno in un unico file Excel/CSV (`i18n/traduzioni.csv`) con tre colonne: chiave, italiano, inglese. Chi traduce compila solo la colonna «inglese».
 
-Dopo l'approvazione, la modifica è online in circa un minuto. Se non la si vede, ricaricare la pagina con **Ctrl+Maiusc+R** (Cmd+Maiusc+R su Mac) o aprire una finestra privata: può restare una copia vecchia per qualche minuto.
+Dopo l'approvazione, Fausto carica la modifica sull'hosting e in pochi minuti è online. Se non la si vede, ricaricare la pagina con **Ctrl+Maiusc+R** (Cmd+Maiusc+R su Mac) o aprire una finestra privata: può restare una copia vecchia per qualche minuto.
 
 ## 5. Messaggi dal modulo contatti
 
@@ -70,7 +71,7 @@ Il sito usa **Cloudflare Web Analytics**: conta le visite, le pagine viste e la 
 |---|---|
 | Ho cambiato qualcosa ma non lo vedo | Aspettare un minuto e ricaricare con Ctrl+Maiusc+R o da finestra privata. |
 | Le notizie non compaiono o sono vecchie | Se il servizio delle notizie non risponde il sito mostra quelle di riserva. Scrivere a Fausto. |
-| Il sito non si apre o dice «errore» | Verificare da telefono con i dati mobili (non Wi-Fi). Se non va nemmeno così, scrivere a Fausto: può essere un problema del dominio o di GitHub. |
+| Il sito non si apre o dice «errore» | Verificare da telefono con i dati mobili (non Wi-Fi). Se non va nemmeno così, scrivere a Fausto: può essere un problema del dominio o dell'hosting. |
 | Le email non arrivano più | Quasi certamente sono stati toccati i record di posta nel pannello DNS del dominio su Wix. Non cambiare nulla e scrivere a Fausto. |
 | Il modulo non apre la posta | Normale se la persona non ha un programma di posta: usare l'indirizzo scritto in fondo alla pagina. |
 | Il video non parte su un telefono | Con la modalità risparmio dati o la rete lenta il video resta fermo e parte con un tocco. Non è un guasto. |
@@ -87,9 +88,10 @@ Il sito usa **Cloudflare Web Analytics**: conta le visite, le pagine viste e la 
 
 | Voce | Costo / scadenza |
 |---|---|
-| Dominio fuziajammali.com (Wix) | Si rinnova ogni anno sul pannello di Wix: controllare la scadenza e tenere attivo il rinnovo automatico. |
-| Posta (Microsoft) | Già in essere, indipendente dal sito. |
-| Hosting del sito e database (VHosting) | Piano Cloud Low Cost: circa 26 euro l'anno più IVA. Si rinnova ogni anno: controllare la scadenza e il rinnovo automatico nel pannello di VHosting. |
+| Dominio fuziajammali.com (Wix) | Rinnovo ogni 3 anni, pagato con PayPal: prossimo addebito a metà luglio 2027 (il dominio scade il 12 agosto 2027). Controllare la scadenza nel pannello di Wix e tenere attivo il rinnovo. Se si vuole, il dominio si può trasferire a VHosting: chiedere a Fausto, il costo va prima confermato. |
+| Piano Premium Wix (vecchio sito) | Non serve più: il sito è su VHosting. Pagato fino al 30 settembre 2028; disdirlo evita il rinnovo, ma non dà rimborso. **Non disdire l'abbonamento «Dominio»**, che è separato e serve ancora. |
+| Posta (Microsoft) | Già in essere, indipendente dal sito. Resta su Microsoft: le caselle di posta incluse nell'hosting VHosting non sono usate. |
+| Hosting del sito e database (VHosting) | Piano Cloud Low Cost: 25,50 euro l'anno più IVA. Si rinnova ogni anno: controllare la scadenza e il rinnovo automatico nel pannello di VHosting. |
 | Notizie (database) | Incluse nell'hosting: nessun costo a parte. |
 | Statistiche (Cloudflare) | Gratuito. |
 

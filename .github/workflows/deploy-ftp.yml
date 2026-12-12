@@ -52,4 +52,4 @@ jobs:
           bye
           EOS
           sed -i 's/^ *//' /tmp/deploy.lftp
-          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -f /tmp/deploy.lftp
+          lftp -u "$FTP_USER","$FTP_PASSWORD" -f /tmp/deploy.lftp "$FTP_HOST"

@@ -2,24 +2,24 @@
   "items": [
     {
       "testata": "Vanity Fair",
-      "titolo": "intervista a Fuzia Jammali",
-      "descrizione": "L’arte sartoriale della stilista\nFuzia Jammali: abiti che raccontano storie di libertà",
-      "immagine": "assets/img/news/vanity-fair-1.jpg",
-      "link": "https://www.vanityfair.it/"
-    },
-    {
-      "testata": "Vanity Fair",
       "titolo": "L’arte sartoriale della stilista Fuzia Jammali: abiti che raccontano storie di libertà",
-      "descrizione": "Dalla Tunisia a Torino, i suoi tessuti «plasmati» a mano e i suoi capi unici",
-      "immagine": "assets/img/news/vanity-fair-2.jpg",
-      "link": "https://www.vanityfair.it/"
+      "descrizione": null,
+      "immagine": "assets/img/news/vanity-fair-intervista.jpg",
+      "link": "https://www.vanityfair.it/article/arte-sartoriale-stilista-fuzia-jammali-abiti-che-raccontano-storie-di-liberta"
+    },
+    {
+      "testata": "la Repubblica",
+      "titolo": "La stilista Fuzia Jammali: “Torino deve spingere sulla moda e incoraggiare i bravi designer”",
+      "descrizione": null,
+      "immagine": "assets/img/news/la-repubblica-torino.jpg",
+      "link": "https://torino.repubblica.it/cronaca/2024/04/08/news/stilista_fuzia_jammali_torino_intervista-422440937/"
     },
     {
       "testata": "Vanity Fair",
-      "titolo": "intervista a Fuzia Jammali",
-      "descrizione": "L’arte sartoriale della stilista\nFuzia Jammali: abiti che raccontano storie di libertà",
-      "immagine": "assets/img/news/vanity-fair-1.jpg",
-      "link": "https://www.vanityfair.it/"
+      "titolo": "Fuzia Jammali: «Quando vendo un capo, per me, è come vendere una storia»",
+      "descrizione": null,
+      "immagine": "assets/img/news/vanity-fair-collezioni.jpg",
+      "link": "https://www.vanityfair.it/article/fuzia-jammali-designer-collezioni"
     }
   ]
 }

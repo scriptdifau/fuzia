@@ -11,6 +11,11 @@ RewriteCond %{HTTP_HOST} !^www\.fuziajammali\.com$ [NC]
 RewriteRule ^ https://www.fuziajammali.com%{REQUEST_URI} [L,R=301]
 </IfModule>
 
+# Nelle foto caricate da /admin/ non si esegue mai codice
+<IfModule mod_rewrite.c>
+RewriteRule ^uploads/.*\.(php|phtml|phar|pl|cgi)$ - [F,L]
+</IfModule>
+
 DirectoryIndex index.html
 Options -Indexes
 

@@ -1,23 +1,33 @@
 # Promemoria di progetto – sito Fuzia Jammali
 
-Aggiornato al 25 novembre 2026. Serve per riprendere il lavoro in una nuova sessione. Dettagli tecnici nel `README.md`; guida per chi segue il sito in `GUIDA.md`.
+Aggiornato all'8 dicembre 2026. Serve per riprendere il lavoro in una nuova sessione. Dettagli tecnici nel `README.md`; guida per chi segue il sito in `GUIDA.md`.
 
-## Stato attuale: consegnato e online
-- Sito online su **https://www.fuziajammali.com** (inglese: `/en/`). Si pubblica da solo a ogni unione in `main` (GitHub Actions, `.github/workflows/pages.yml`). Il vecchio indirizzo `scriptdifau.github.io/fuzia` rimanda al dominio nuovo.
-- Il dominio è su Wix (registrazione e DNS), puntato a GitHub Pages. La posta `info@fuziajammali.com` è su Microsoft: **non toccare i record MX, SPF e di verifica**.
-- Funziona: italiano e inglese (selettore IT | EN), sezione Press da Supabase con pannello `/admin/`, modulo contatti via email, Cloudflare Web Analytics (token in `js/config.js`), privacy e cookie policy IT/EN, SEO (titolo e descrizione, Open Graph, favicon, hreflang, dati strutturati, robots, sitemap), sovrapposizioni delle foto su telefono.
-- Controlli fatti il 25 novembre: 74 file collegati dalle sei pagine rispondono 200; nessun errore in console; nessun cookie né local storage; nessuno scorrimento orizzontale tra 320 e 1920 px (IT ed EN); notizie lette da Supabase; beacon Cloudflare attivo; pubblicazioni su GitHub Actions tutte riuscite.
+## Stato attuale
+- Sito online su **https://www.fuziajammali.com** (inglese: `/en/`). Fino al passaggio è su GitHub Pages (`.github/workflows/pages.yml`); **i clienti hanno scelto VHosting** (piano Cloud Low Cost: Apache, Plesk, SSL gratuito, SFTP/SSH, MariaDB, server in Italia) per ospitare tutto, **compreso il database delle notizie, che sostituisce Supabase** (servizio PHP in `api/`, vedi README).
+- Il dominio è su Wix (registrazione e DNS). La posta `info@fuziajammali.com` è su Microsoft: **non toccare i record MX, SPF e di verifica**.
+- Funziona: italiano e inglese (selettore IT | EN), sezione Press con pannello `/admin/` (PHP + database), modulo contatti via email, Cloudflare Web Analytics (token in `js/config.js`), privacy e cookie policy IT/EN (già scritte per VHosting), SEO (titolo e descrizione, Open Graph, favicon, hreflang, dati strutturati, robots, sitemap), sovrapposizioni delle foto su telefono.
+- Il servizio PHP è provato in locale (`python tools/api-test/prova.py`: 29 controlli su accesso, blocco, creazione/modifica/riordino/eliminazione, caricamento foto e sicurezza) e dall'interfaccia di `/admin/`. **Non è stato provato su VHosting** (`.htaccess`, versione di PHP, MariaDB e SFTP vanno verificati al primo caricamento).
+
+## Passaggio a VHosting (checklist)
+1. I clienti acquistano il piano (Cloud Low Cost 01 basta: ~26 € + IVA all'anno) senza trasferire il dominio e senza usare la posta di VHosting.
+2. Plesk: creare database e utente MariaDB; phpMyAdmin → importare `api/schema.sql` e `api/seed.sql`. Creare `api/config.php` sul server da `api/config.sample.php` (credenziali solo lì).
+3. Segreti di GitHub (Settings → Secrets and variables → Actions): `FTP_HOST` (es. `sftp://…`), `FTP_USER`, `FTP_PASSWORD`, `FTP_DIR`. Unire questa PR in `main`, avviare «Pubblica su hosting tradizionale (FTP)» da Actions.
+4. Creare gli utenti di `/admin/` (`php api/create-admin.php email [file-password]`: da SSH oppure, senza SSH, da Plesk → Attività pianificate con la password in un file fuori da `httpdocs`, vedi README) e provare: `…/api/news.php`, `/admin/`, home e `/en/` sull'indirizzo provvisorio di VHosting.
+5. Cambiare i DNS nel pannello Wix: `www` e dominio senza www verso VHosting, **senza toccare MX, SPF e verifiche**; attivare il certificato SSL in Plesk (per `www` e senza www).
+6. Controllare a mano home, `/en/`, privacy, cookie, `/admin/`, reindirizzamenti HTTP→HTTPS e non-www→www.
+7. Dopo qualche giorno senza problemi: disattivare GitHub Pages (Settings → Pages), eliminare il progetto Supabase `kmjaocqnzkqdfcgymbcl`, aggiornare la guida (`GUIDA.md` e il Word in `consegna/`).
 
 ## Come si lavora
 1. Si parte da `main` aggiornato su un ramo di lavoro.
 2. Si apre una PR in bozza; chi gestisce il sito clicca "Ready for review", poi "Merge pull request" e "Confirm merge".
-3. Dopo circa un minuto il sito è aggiornato (la pagina può restare in cache ~10 minuti: Ctrl+Maiusc+R).
+3. Su GitHub Pages il sito si aggiorna da solo in circa un minuto; su VHosting si avvia a mano il workflow `deploy-ftp.yml` (la pagina può restare in cache ~10 minuti: Ctrl+Maiusc+R).
 
 Modifiche semplici: su GitHub si apre il file con la matita (Edit) per i testi, oppure si carica in `assets/img` una foto con lo stesso nome e le stesse proporzioni ("Add file" > "Upload files"). Se si cambia un testo, rigenerare il file traduzioni: `python tools/i18n.py export`.
 
 ## Accessi e proprietà (gestiti da Fausto, i clienti non devono fare nulla)
-- GitHub: repository `scriptdifau/fuzia` (pubblico), GitHub Pages con dominio `www.fuziajammali.com`.
-- Supabase: progetto `kmjaocqnzkqdfcgymbcl` (notizie, foto, utenti di `/admin/`); piano gratuito.
+- GitHub: repository `scriptdifau/fuzia` (pubblico); contiene il sito e i workflow di pubblicazione.
+- VHosting: hosting del sito, database delle notizie (MariaDB) e foto caricate (`uploads/`); account da intestare ai clienti.
+- Supabase: **dismesso dopo il passaggio** (progetto `kmjaocqnzkqdfcgymbcl`, da eliminare).
 - Cloudflare: account con Web Analytics per `www.fuziajammali.com`.
 - Dominio: Wix (clienti). Posta: Microsoft (clienti).
 - Le credenziali non stanno nel repository.
@@ -25,9 +35,8 @@ Modifiche semplici: su GitHub si apre il file con la matita (Edit) per i testi, 
 ## Da fare / aperto
 1. **Partita IVA e dati societari** nel footer: da chiedere ai clienti (unica richiesta aperta). Nel footer c'è la riga `Jammali Faouzia` (classe `.legal` in `index.html`).
 2. Privacy e cookie policy sono bozze: da far validare dal consulente dei clienti quando possibile. Vanno aggiornate se cambiano hosting, database, posta o si aggiungono strumenti di terzi.
-3. Opzionali, non richiesti: versione inglese del video dell'hero (ha il testo italiano dentro), notizie in inglese (campi `_en` in Supabase e in `/admin/`), eventuale modulo con invio vero (servizio esterno, da dichiarare nelle policy), piano a pagamento di Supabase. Il piano gratuito andrebbe in pausa dopo ~1 settimana senza attività: lo evita il controllo automatico `.github/workflows/keep-alive.yml` (lunedì e giovedì; GitHub lo disattiva dopo 60 giorni senza attività nel repository, con email di preavviso: riattivarlo da Actions). In caso di pausa il sito ripiega su `data/news.json`.
-4. **Hosting definitivo**: i clienti hanno chiesto un hosting tradizionale. Pronti nel repository: `tools/build-site.py` (costruisce `_site/`), `.htaccess` (Apache/LiteSpeed) e il workflow `deploy-ftp.yml` (manuale, con segreti). Mancano: scelta del fornitore, dati FTP nei segreti di GitHub, cambio DNS (senza toccare la posta), aggiornamento del nome dell'hosting nelle policy IT/EN e nella guida. Procedura in README, sezione «Hosting tradizionale (FTP)».
-5. Il repository è pubblico e la sua cronologia contiene l'indirizzo di casa del titolare (commit delle prime PR privacy): deciso di lasciarla così.
+3. Opzionali, non richiesti: versione inglese del video dell'hero (ha il testo italiano dentro), notizie in inglese (colonne `_en` nel database e in `/admin/`), eventuale modulo con invio vero (servizio esterno, da dichiarare nelle policy), ricompressione del video dell'hero (37 MB, consigliati 10–15).
+4. Il repository è pubblico e la sua cronologia contiene l'indirizzo di casa del titolare (commit delle prime PR privacy): deciso di lasciarla così.
 
 ## Note per i controlli
 - Nel browser di prova (Chromium) il video MP4 non parte perché manca il codec H.264, e i frame si renderizzano solo quando si fa uno screenshot (lazy loading, animazioni e scroll si verificano misurando gli elementi). Per la prova locale serve `python -m http.server` (senza supporto Range: non si possono provare i salti nel video).

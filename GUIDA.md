@@ -15,14 +15,14 @@ Il sito è online e funziona. **Non serve fare nulla perché resti online**: non
 
 | Cosa | Dove | Note |
 |---|---|---|
-| Nome del sito (dominio) | Wix | Il dominio fuziajammali.com è registrato su Wix, che ne gestisce anche i DNS. Il sito non è più su Wix: i DNS puntano a GitHub. |
+| Nome del sito (dominio) | Wix | Il dominio fuziajammali.com è registrato su Wix, che ne gestisce anche i DNS. Il sito non è su Wix: i DNS puntano a VHosting. |
 | Posta info@fuziajammali.com | Microsoft (Outlook / Microsoft 365) | Non c'entra con il sito. I record di posta nel pannello del dominio non vanno toccati. |
-| File del sito (testi, foto, video) | GitHub, repository «fuzia» | Il sito si pubblica da solo, circa un minuto dopo ogni modifica approvata. |
-| Notizie (Press) | Supabase | Database e foto delle notizie, con il pannello /admin/. |
+| Sito (testi, foto, video) | VHosting (hosting in Italia) | I file si preparano nel repository GitHub «fuzia» e si caricano sull'hosting dopo ogni modifica approvata. |
+| Notizie (Press) | VHosting (database del sito) | Database e foto delle notizie, con il pannello /admin/ sullo stesso hosting. |
 | Statistiche delle visite | Cloudflare Web Analytics | Senza cookie, in forma anonima. |
 | Modulo contatti | Posta di chi scrive | Nessun servizio esterno: i messaggi non passano da un server del sito. |
 
-> Gli accessi a GitHub, Supabase e Cloudflare sono gestiti da Fausto. Per qualunque modifica o problema scrivere a lui (contatti in fondo alla guida): non serve avere un account per usare il sito.
+> Gli accessi a GitHub, VHosting e Cloudflare sono gestiti da Fausto. Per qualunque modifica o problema scrivere a lui (contatti in fondo alla guida): non serve avere un account per usare il sito.
 
 ## 3. Aggiornare le notizie (sezione Press)
 
@@ -69,7 +69,7 @@ Il sito usa **Cloudflare Web Analytics**: conta le visite, le pagine viste e la 
 | Problema | Cosa controllare / fare |
 |---|---|
 | Ho cambiato qualcosa ma non lo vedo | Aspettare un minuto e ricaricare con Ctrl+Maiusc+R o da finestra privata. |
-| Le notizie non compaiono o sono vecchie | Un controllo automatico tiene attivo il database due volte a settimana. Se nonostante questo le notizie mancano, il sito mostra quelle di riserva. Scrivere a Fausto: il database si riattiva in pochi minuti. |
+| Le notizie non compaiono o sono vecchie | Se il servizio delle notizie non risponde il sito mostra quelle di riserva. Scrivere a Fausto. |
 | Il sito non si apre o dice «errore» | Verificare da telefono con i dati mobili (non Wi-Fi). Se non va nemmeno così, scrivere a Fausto: può essere un problema del dominio o di GitHub. |
 | Le email non arrivano più | Quasi certamente sono stati toccati i record di posta nel pannello DNS del dominio su Wix. Non cambiare nulla e scrivere a Fausto. |
 | Il modulo non apre la posta | Normale se la persona non ha un programma di posta: usare l'indirizzo scritto in fondo alla pagina. |
@@ -80,6 +80,7 @@ Il sito usa **Cloudflare Web Analytics**: conta le visite, le pagine viste e la 
 - **Non cambiare i DNS del dominio** nel pannello di Wix e non cancellare record: ne dipendono sito e posta.
 - **Non attivare il proxy di Cloudflare** (la «nuvola arancione») sul dominio senza parlarne prima con Fausto.
 - **Non condividere la password di /admin/** con chi non deve aggiornare le notizie.
+- **Non cancellare né spostare le cartelle `api` e `uploads`** dal pannello dell'hosting: contengono il servizio delle notizie e le foto caricate.
 - **Non cambiare hosting né collegare servizi esterni** (statistiche, moduli, newsletter) senza avvisare: vanno aggiornate privacy e cookie policy.
 
 ## 10. Rinnovi e costi
@@ -88,8 +89,8 @@ Il sito usa **Cloudflare Web Analytics**: conta le visite, le pagine viste e la 
 |---|---|
 | Dominio fuziajammali.com (Wix) | Si rinnova ogni anno sul pannello di Wix: controllare la scadenza e tenere attivo il rinnovo automatico. |
 | Posta (Microsoft) | Già in essere, indipendente dal sito. |
-| Hosting del sito (GitHub Pages) | Gratuito. |
-| Notizie (Supabase) | Gratuito, tenuto attivo da un controllo automatico su GitHub. Se serve più stabilità c'è un piano a pagamento (indicativamente 25 dollari al mese). |
+| Hosting del sito e database (VHosting) | Piano Cloud Low Cost: circa 26 euro l'anno più IVA. Si rinnova ogni anno: controllare la scadenza e il rinnovo automatico nel pannello di VHosting. |
+| Notizie (database) | Incluse nell'hosting: nessun costo a parte. |
 | Statistiche (Cloudflare) | Gratuito. |
 
 ## Contatti per modifiche e problemi

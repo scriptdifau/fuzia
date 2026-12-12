@@ -28,7 +28,7 @@ jobs:
       - name: Costruisce il sito (versioni leggere delle foto, versione inglese, anti-cache)
         run: |
           pip install --quiet pillow
-          python tools/build-site.py _site
+          python tools/build-site.py _site --senza-php
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

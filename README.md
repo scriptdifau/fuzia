@@ -9,27 +9,28 @@ css/style.css       stili (palette, font, impaginazione desktop e telefono)
 css/legal.css       stili delle pagine privacy e cookie
 js/main.js          video hero, slider, notizie, titoli lunghi, modulo contatti, statistiche
 js/motion.js        movimento (titoli, gruppi di foto, parallasse, sovrapposizioni su telefono)
-js/config.js        configurazione pubblica: Supabase e token Cloudflare Web Analytics
+js/config.js        configurazione pubblica: token Cloudflare Web Analytics
 privacy/ cookie/    informativa privacy e cookie policy (IT); en/privacy/ en/cookie/ (EN)
 admin/              pannello per le notizie (login con email e password)
 assets/img/         foto (+ versioni leggere -900 create in automatico), logo, favicon, immagine di condivisione (og.jpg)
 assets/video/       hero.mp4 (desktop) e hero-mobile.mp4 (telefono)
 assets/fonts/       Poiret One (titoli) e Nunito (testo), in locale
 assets/icons/       icone social
-data/news.json      copia di riserva delle notizie (se Supabase non risponde)
+data/news.json      copia di riserva delle notizie (se api/news.php non risponde)
 i18n/               traduzioni (traduzioni.csv) e istruzioni per tradurre
-supabase/           schema.sql del database delle notizie
+api/                servizio PHP delle notizie: news.php (pubblico), admin.php, schema.sql, seed.sql, config.sample.php
+uploads/            foto caricate da /admin/ (solo sul server, non nel repository)
 tools/              script: versioni leggere delle foto, traduzioni, ottimizzazione video
 robots.txt sitemap.xml
 GUIDA.md            guida per chi segue il sito
 PROMEMORIA.md       stato del progetto e note tecniche
 ```
-`PROMEMORIA.md`, `GUIDA.md`, `supabase/`, `README.md`, `design/`, `tools/` e `i18n/` non vengono pubblicati sul sito.
+`PROMEMORIA.md`, `GUIDA.md`, `README.md`, `design/`, `tools/` e `i18n/` non vengono pubblicati sul sito.
 
 ## Come si lavora e si pubblica
 1. Si parte da `main` aggiornato su un ramo di lavoro.
 2. Si apre una pull request (anche in bozza); chi gestisce il sito clicca "Ready for review", poi "Merge pull request" e "Confirm merge".
-3. A ogni unione in `main` il workflow `.github/workflows/pages.yml` pubblica su GitHub Pages (circa un minuto). Il dominio personalizzato `www.fuziajammali.com` e HTTPS sono impostati in Settings → Pages.
+3. **Pubblicazione**: finché il sito è su GitHub Pages, a ogni unione in `main` il workflow `.github/workflows/pages.yml` lo pubblica (circa un minuto; senza `api/`, che richiede PHP: le notizie vengono da `data/news.json`). Sull'hosting VHosting si carica con il workflow manuale `deploy-ftp.yml` (vedi «Hosting tradizionale») dopo ogni unione in `main`.
 
 **Cache**: a ogni pubblicazione il workflow aggiunge `?v=<codice>` ai riferimenti a stili, script e immagini. La pagina `index.html` può però restare in cache fino a ~10 minuti: ricaricare con Ctrl+Maiusc+R (Cmd+Maiusc+R su Mac) o finestra privata.
 
@@ -49,14 +50,20 @@ Sovrascrivere i file in `assets/img/` mantenendo gli stessi nomi (JPG, lato lung
 - **Immagine di condivisione** (anteprima nei social, Google): `assets/img/og.jpg`, 1200×630.
 - **Testi**: in `index.html`, con `data-i18n="chiave"`; dopo averli cambiati `python tools/i18n.py export` aggiorna `i18n/traduzioni.csv`.
 
-## Notizie / stampa (Supabase)
-Le card della sezione «Press» si leggono dalla tabella `news` del progetto Supabase `kmjaocqnzkqdfcgymbcl` (URL e chiave **pubblica** in `js/config.js`; mai la chiave secret/service_role nel repo). Se Supabase non risponde, il sito usa `data/news.json`.
-- **Gestione**: pagina `/admin/` (`https://www.fuziajammali.com/admin/`), accesso con email e password. Si aggiunge, modifica, nasconde, riordina (↑ ↓) ed elimina; la foto viene ritagliata quadrata e ridimensionata (1400 px) in automatico. La prima voce è la card in alto a sinistra.
-- **Database e permessi**: `supabase/schema.sql` (tabella `news`, tabella `admins` con le email autorizzate, regole di accesso, cartella foto `news`). Va eseguito una volta nel SQL Editor di Supabase.
-- **Nuovo utente**: Supabase → Authentication → Users → Add user (con "Auto Confirm"), poi `insert into public.admins (email) values ('…');`. Le registrazioni libere sono disattivate (Authentication → Sign In / Providers → Email → "Allow new users to sign up" spento). Se si usano link di conferma, aggiungere `https://www.fuziajammali.com` in Authentication → URL Configuration.
-- `admin/vendor/supabase.js` è la libreria `@supabase/supabase-js` 2.117.0 (build UMD), inclusa nel repo per non dipendere da CDN.
-- **Piano gratuito**: il progetto andrebbe in pausa dopo circa una settimana senza attività. Per evitarlo `.github/workflows/keep-alive.yml` legge le notizie due volte a settimana (lunedì e giovedì) con la chiave pubblica; se la lettura fallisce l'esecuzione risulta in errore e GitHub avvisa via email. **GitHub disattiva le esecuzioni programmate dopo 60 giorni senza attività nel repository** (manda prima una email): in quel caso basta riattivarle da Actions o fare una modifica qualsiasi. Il sito ripiega comunque su `data/news.json` (da tenere allineato) se il database non risponde. Per un uso più stabile, piano a pagamento.
-- Le notizie non sono tradotte in inglese (servirebbero campi `_en` e un aggiornamento di `/admin/`).
+## Notizie / stampa (servizio PHP + database sull'hosting)
+Le card della sezione «Press» si leggono da `api/news.php` (elenco pubblico delle notizie visibili, senza cookie). Se il servizio non risponde, il sito usa `data/news.json` (da tenere allineato con le notizie attuali). Il database è MariaDB/MySQL sull'hosting (VHosting): tabelle `news`, `admins`, `login_attempts` in `api/schema.sql`.
+- **Gestione**: pagina `/admin/` (`https://www.fuziajammali.com/admin/`), accesso con email e password. Si aggiunge, modifica, nasconde, riordina (↑ ↓) ed elimina; la foto viene ritagliata quadrata e ridimensionata (1400 px) nel browser e riscritta in JPEG dal server. La prima voce è la card in alto a sinistra. Le foto caricate stanno in `uploads/news/` sul server (non nel repository); le tre notizie di partenza usano `assets/img/news/`.
+- **Sicurezza** (`api/lib.php`, `api/admin.php`): password con `password_hash`; sessione con cookie tecnico `httponly`, `SameSite=Strict` (solo in `/api/`, solo dopo l'accesso); codice CSRF su ogni modifica; blocco dopo 8 accessi falliti in 15 minuti per indirizzo IP; query preparate; controllo del tipo di file e ricodifica delle foto; `uploads/` non esegue codice (`.htaccess`); `api/config.php`, `lib.php`, `create-admin.php` e `.sql` non sono raggiungibili da browser (`api/.htaccess`).
+- **Installazione sul server (una volta)**:
+  1. Plesk → Database → crea un database MariaDB con un utente; da phpMyAdmin importa `api/schema.sql` e poi `api/seed.sql` (le tre notizie attuali).
+  2. Copia `api/config.sample.php` come `api/config.php` **sul server** (File Manager) e inserisci nome database, utente e password. Questo file non va mai nel repository né nel caricamento automatico.
+  3. Crea gli utenti di `/admin/` da SSH: `php api/create-admin.php nome@esempio.it` (chiede la password, almeno 12 caratteri; rieseguirlo per cambiarla). Senza SSH (caso VHosting): crea nella cartella principale dell'abbonamento, **fuori da `httpdocs`**, un file di testo con la sola password (una riga, almeno 12 caratteri), poi da Plesk → *Attività pianificate* → *Esegui ora* un comando PHP `httpdocs/api/create-admin.php nome@esempio.it /percorso/del/file.txt`. Lo script crea l'utente e **cancella il file**; l'attività si elimina subito dopo.
+  4. Verifica: `https://www.fuziajammali.com/api/news.php` mostra le notizie in JSON; `/admin/` permette l'accesso.
+- **Requisiti**: PHP 8.1+ con `pdo_mysql`, `gd` (consigliato) e `mbstring`; `.htaccess` abilitato (Apache/LiteSpeed). Il sito pubblico non cambia se il PHP non c'è: ripiega su `data/news.json`.
+- **Prova in locale**: `python tools/api-test/prova.py` costruisce il sito, avvia il server integrato di PHP con un database SQLite temporaneo e prova tutte le azioni (accesso, blocco, CRUD, upload, riordino); serve PHP con `pdo_sqlite`, `gd` e `mbstring` e Pillow.
+- **Backup**: il database e la cartella `uploads/` vanno salvati insieme (VHosting fa backup giornalieri per 14 giorni; consigliato anche un export periodico da phpMyAdmin).
+- Le notizie non sono tradotte in inglese (servirebbero colonne `_en` e un aggiornamento di `/admin/`).
+- **Storia**: fino a dicembre 2026 le notizie stavano su Supabase (progetto `kmjaocqnzkqdfcgymbcl`). Dopo il passaggio il progetto si può eliminare dal pannello Supabase.
 
 ## Versione inglese
 - I testi traducibili sono marcati con `data-i18n="chiave"` (testo) o `data-i18n-attr="attributo:chiave"` (es. segnaposto, `content`, `href`); i messaggi di `js/main.js` sono scritti `T(chiave, testo italiano)`.
@@ -75,15 +82,15 @@ Le card della sezione «Press» si leggono dalla tabella `news` del progetto Sup
 - Pagine `privacy/`, `cookie/`, `en/privacy/`, `en/cookie/` (HTML statico, `noindex`, non in sitemap). Titolare: Jammali Faouzia, info@fuziajammali.com (indirizzo di residenza volutamente non indicato). **Testi in bozza: da far validare dal consulente.** Conservazione dei messaggi: 24 mesi (confermata dal titolare).
 - Il modulo di contatto apre il programma di posta (`data-endpoint` vuoto) e invia a `data-to` (info@fuziajammali.com): i dati non passano da un server del sito. **Se si collega un servizio esterno (es. Formspree) l'informativa va aggiornata.**
 - Nessun cookie né local storage. **Cloudflare Web Analytics** (senza cookie) è caricato da `js/main.js` con il token `cfAnalyticsToken` di `js/config.js` (non parte in locale). Il token è per `www.fuziajammali.com`. Se si aggiungono altri strumenti o servizi di terzi vanno aggiornate privacy e cookie policy e va valutato il consenso.
-- Da aggiornare quando cambiano: hosting (oggi GitHub Pages), fornitore o regione del database (Supabase), servizio di posta, periodo di conservazione. Mancano partita IVA ed eventuali dati societari da mostrare nel footer (riga `.legal` in `index.html`).
+- Da aggiornare quando cambiano: hosting e database (VHosting), servizio di posta, periodo di conservazione. Mancano partita IVA ed eventuali dati societari da mostrare nel footer (riga `.legal` in `index.html`).
 
 ## Hosting tradizionale (FTP)
 Il sito è statico: basta caricare il contenuto di `_site/` nella cartella pubblica dell'hosting (`public_html`, `www`…).
 - **Costruire il sito**: `python tools/build-site.py` crea `_site/` con tutto pronto (foto leggere, versione inglese, anti-cache; serve Python con Pillow e git). Si può caricare a mano con un programma FTP (FileZilla) oppure in automatico.
 - **Caricamento automatico**: workflow `.github/workflows/deploy-ftp.yml`, da avviare a mano da Actions. Prima si inseriscono in Settings → Secrets and variables → Actions i segreti `FTP_HOST` (con il tipo di connessione, es. `sftp://server.hosting.it`), `FTP_USER`, `FTP_PASSWORD`, `FTP_DIR`. Non serve alcun file con le credenziali nel repository. L'opzione «cancella file vecchi» elimina dal server quanto non è più nel sito: usarla solo se la cartella contiene soltanto il sito. Se il certificato dell'FTP non corrisponde al nome del server (succede su alcuni hosting) il caricamento si ferma: usare il nome host indicato dal fornitore, o impostare `ssl:verify-certificate` secondo le sue indicazioni.
 - **`.htaccess`** (in radice, valido per Apache/LiteSpeed): porta tutto su `https://www.fuziajammali.com` (HTTP e dominio senza www), comprime, imposta la cache (stili, script, immagini 1 anno grazie a `?v=`; pagine sempre ricontrollate) e alcune intestazioni di sicurezza. Se l'hosting è Nginx va tradotto.
-- **Requisiti dell'hosting**: spazio ≥ 1 GB (il sito pesa ~55 MB), HTTPS gratuito (Let's Encrypt), server in Europa, accesso FTPS/SFTP, `.htaccess` abilitato. Nessun PHP né database necessari.
-- **Passaggio dal sito attuale**: caricare e provare il sito sull'indirizzo provvisorio dell'hosting; cambiare i DNS di `www` (e del dominio senza www) verso l'hosting senza toccare MX, SPF e verifiche; attivare HTTPS; aggiornare le policy; quando tutto funziona disattivare GitHub Pages (Settings → Pages) e togliere il dominio personalizzato. Il token Cloudflare e Supabase non cambiano perché l'indirizzo pubblico resta lo stesso.
+- **Requisiti dell'hosting**: spazio ≥ 1 GB (il sito pesa ~55 MB), HTTPS gratuito (Let's Encrypt), server in Europa, accesso FTPS/SFTP, `.htaccess` abilitato, **PHP 8.1+ e un database MariaDB/MySQL** per le notizie (vedi «Installazione sul server»). Il caricamento non tocca mai `api/config.php` né `uploads/`.
+- **Passaggio dal sito attuale**: creare il database e `api/config.php`, caricare e provare il sito sull'indirizzo provvisorio dell'hosting (anche `/admin/`); cambiare i DNS di `www` (e del dominio senza www) verso l'hosting senza toccare MX, SPF e verifiche; attivare HTTPS; aggiornare le policy; quando tutto funziona disattivare GitHub Pages (Settings → Pages) e togliere il dominio personalizzato. Il token Cloudflare e Supabase non cambiano perché l'indirizzo pubblico resta lo stesso.
 
 ## SEO
 Titolo, descrizione, `canonical`, `hreflang` it/en, Open Graph con `og.jpg`, favicon (48, 192, apple-touch), dati strutturati `Organization` in `index.html`; `robots.txt` (esclude `/admin/`) e `sitemap.xml` (home e `/en/`). Le pagine legali e `/admin/` sono `noindex`. In Google Search Console aggiungere `https://www.fuziajammali.com/` e inviare la sitemap.

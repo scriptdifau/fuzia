@@ -44,12 +44,14 @@ jobs:
           sudo apt-get install -y -qq lftp >/dev/null
           OPT="--reverse --parallel=4 --only-newer --verbose=1"
           if [ "$DEL" = "true" ]; then OPT="$OPT --delete"; fi
+          umask 077
           cat > /tmp/deploy.lftp <<EOS
           set ftp:ssl-force true
           set ssl:verify-certificate yes
           set sftp:auto-confirm yes
+          open -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST"
           mirror $OPT --exclude '^uploads/' --exclude '^api/config\.php\$' _site "$FTP_DIR"
           bye
           EOS
           sed -i 's/^ *//' /tmp/deploy.lftp
-          lftp -u "$FTP_USER","$FTP_PASSWORD" -f /tmp/deploy.lftp "$FTP_HOST"
+          lftp -f /tmp/deploy.lftp; rc=$?; rm -f /tmp/deploy.lftp; exit $rc

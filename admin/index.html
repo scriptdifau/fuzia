@@ -14,6 +14,7 @@
     <h1>Fuzia Jammali <span>· gestione news</span></h1>
     <div class="top__user" id="user" hidden>
       <span id="user-email"></span>
+      <button type="button" class="btn btn--ghost" id="open-pw">Cambia password</button>
       <button type="button" class="btn btn--ghost" id="logout">Esci</button>
     </div>
   </header>
@@ -37,6 +38,21 @@
     </div>
     <p class="msg" id="list-msg" role="status"></p>
     <ol class="items" id="items"></ol>
+  </section>
+
+  <!-- cambio password -->
+  <section class="card" id="pw-view" hidden>
+    <h2>Cambia password</h2>
+    <form id="pw-form" autocomplete="off">
+      <label>Password attuale<input type="password" id="pw-cur" autocomplete="current-password" required></label>
+      <label>Nuova password <small>(almeno 12 caratteri)</small><input type="password" id="pw-new" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+      <label>Ripeti la nuova password<input type="password" id="pw-new2" autocomplete="new-password" minlength="12" maxlength="72" required></label>
+      <div class="actions">
+        <button type="submit" class="btn" id="pw-save">Salva password</button>
+        <button type="button" class="btn btn--ghost" id="pw-cancel">Annulla</button>
+      </div>
+    </form>
+    <p class="msg" id="pw-msg" role="status"></p>
   </section>
 
   <!-- modifica -->

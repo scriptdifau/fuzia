@@ -10,7 +10,7 @@
   var editing = null;          // riga in modifica (null = nuova)
 
   function show(view) {
-    ['login', 'list-view', 'edit-view'].forEach(function (id) { $(id).hidden = (id !== view); });
+    ['login', 'list-view', 'edit-view', 'pw-view'].forEach(function (id) { $(id).hidden = (id !== view); });
     $('user').hidden = (view === 'login');
   }
   function say(id, text, kind) { var m = $(id); m.textContent = text || ''; m.className = 'msg' + (kind ? ' ' + kind : ''); }
@@ -61,6 +61,28 @@
   $('logout').addEventListener('click', async function () {
     try { await api('logout', {}); } catch (e) { /* comunque si esce */ }
     items = []; show('login'); start();
+  });
+
+  /* ---------- cambio password ---------- */
+  $('open-pw').addEventListener('click', function () {
+    $('pw-form').reset(); say('pw-msg', '');
+    show('pw-view');
+    $('pw-cur').focus();
+  });
+  $('pw-cancel').addEventListener('click', function () { $('pw-form').reset(); show('list-view'); });
+  $('pw-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var cur = $('pw-cur').value, n1 = $('pw-new').value, n2 = $('pw-new2').value;
+    if (n1.length < 12) { say('pw-msg', 'La nuova password deve avere almeno 12 caratteri.', 'err'); return; }
+    if (n1 !== n2) { say('pw-msg', 'Le due nuove password non coincidono.', 'err'); return; }
+    var b = $('pw-save'); b.disabled = true; say('pw-msg', 'Salvataggio…');
+    try {
+      await api('password', { current: cur, 'new': n1 });
+      $('pw-form').reset();
+      say('list-msg', 'Password cambiata.', 'ok');
+      show('list-view'); load();
+    } catch (err) { say('pw-msg', human(err), 'err'); }
+    finally { b.disabled = false; }
   });
 
   /* ---------- elenco ---------- */

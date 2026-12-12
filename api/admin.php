@@ -3,6 +3,7 @@
 //   GET  ?a=me      → stato dell'accesso (e codice CSRF)
 //   POST ?a=login   {email, password}
 //   POST ?a=logout
+//   POST ?a=password {current, new}   → cambia la password dell'utente collegato
 //   GET  ?a=list    → tutte le notizie, anche nascoste
 //   POST ?a=save    {id?, testata, titolo, descrizione, link, immagine, visibile}
 //   POST ?a=delete  {id}
@@ -62,6 +63,23 @@ if ($a === 'list') {
 
 if ($method !== 'POST') { fail(405, 'Metodo non consentito.'); }
 require_csrf();
+
+if ($a === 'password') {
+    // cambio della propria password: serve quella attuale; i tentativi sbagliati contano come accessi falliti
+    if (login_blocked()) { fail(429, 'Troppi tentativi: riprova tra 15 minuti.'); }
+    $cur = (string)($body['current'] ?? '');
+    $new = (string)($body['new'] ?? '');
+    $s = db()->prepare('SELECT password_hash FROM admins WHERE id = ?');
+    $s->execute([current_admin()['id']]);
+    $r = $s->fetch();
+    if (!$r || !password_verify($cur, (string)$r['password_hash'])) { login_failed(); fail(422, 'La password attuale non è corretta.'); }
+    if (mb_strlen($new, 'UTF-8') < 12) { fail(422, 'La nuova password deve avere almeno 12 caratteri.'); }
+    if (strlen($new) > 72) { fail(422, 'La nuova password può avere al massimo 72 caratteri.'); }   // oltre i 72 byte bcrypt ignora il resto
+    if (hash_equals($cur, $new)) { fail(422, 'La nuova password deve essere diversa da quella attuale.'); }
+    db()->prepare('UPDATE admins SET password_hash = ? WHERE id = ?')->execute([password_hash($new, PASSWORD_DEFAULT), current_admin()['id']]);
+    session_regenerate_id(true);
+    out(['ok' => true]);
+}
 
 if ($a === 'save') {
     $d = validate_news($body);

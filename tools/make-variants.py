@@ -12,8 +12,9 @@ import shutil
 import sys
 from PIL import Image
 
-D = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'img')
-SKIP = {'hero.jpg', 'dialogo-bg.jpg', 'footer.jpg'}
+# cartella delle foto: di solito assets/img del repository; con un argomento (es. _site/assets/img) lavora su quella
+D = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'img')
+SKIP = {'hero.jpg', 'dialogo-bg.jpg', 'footer.jpg', 'og.jpg'}
 WIDTH = 900
 
 made = 0

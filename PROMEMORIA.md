@@ -18,7 +18,7 @@ Note da Plesk (utili se serve rifarlo):
 
 Ancora da fare:
 1. Spegnere GitHub Pages nelle impostazioni del repo (Settings → Pages → Unpublish, serve l'account `scriptdifau`: libera anche il dominio personalizzato) (il progetto Supabase è già stato eliminato).
-2. Cambiare la password della casella `info@` su DirectAdmin prima di usarla (era comparsa in uno screenshot); quella di `sales@` è nel gestore di password di Fausto.
+2. ~~Password della casella `info@` su DirectAdmin~~: cambiata il 14 dicembre 2026 (quella di `sales@` è nel gestore di password di Fausto).
 3. Wix: il Pacchetto Premium del vecchio sito (pagato fino al 30 settembre 2028, nessun rimborso) si può disdire quando i clienti sono sicuri; **non disdire l'abbonamento «Dominio»** (prossimo addebito 13 luglio 2027, ciclo di 3 anni; il dominio scade il 12 agosto 2027).
 4. Trasferimento del dominio a VHosting (solo se i clienti lo vogliono): non è incluso nel piano, il costo si vede solo inserendo dominio e codice EPP nel carrello di VHosting (`clients.vhosting.com/cart.php?a=add&domain=transfer`); prima va chiesto a VHosting. Servono il codice EPP (lo ottiene chi è titolare dell'account Wix) e la copia di tutti i record DNS (A, MX, SPF, CNAME `s1/s2/sel1._domainkey`, `autodiscover`, SendGrid `sg`, Bing, `en`/`it`/`m`) nella nuova zona **prima** del trasferimento.
 5. Posta su VHosting (solo se si decide): serve un ticket a VHosting per i valori di MX, SPF e DKIM; fino ad allora resta su Microsoft.

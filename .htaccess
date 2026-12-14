@@ -1,5 +1,5 @@
 # Configurazione per hosting Apache / LiteSpeed (la maggior parte degli hosting condivisi).
-# Su GitHub Pages viene ignorata. Se l'hosting è Nginx o altro, chiedere al supporto di replicare queste regole.
+# Se l'hosting è Nginx o altro, chiedere al supporto di replicare queste regole.
 
 # --- Un solo indirizzo: https://www.fuziajammali.com (HTTP e dominio senza www rimandano lì) ---
 <IfModule mod_rewrite.c>

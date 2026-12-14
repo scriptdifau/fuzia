@@ -2,9 +2,9 @@
 
     python tools/build-site.py            -> _site/
     python tools/build-site.py DIR
-    python tools/build-site.py _site --senza-php     (GitHub Pages: non pubblica la cartella api/, che richiede PHP)
+    python tools/build-site.py _site --senza-php     (senza la cartella api/, che richiede PHP: serve solo per provare il sito statico)
 
-Fa gli stessi passaggi della pubblicazione su GitHub Pages (.github/workflows/pages.yml usa questo script):
+Fa gli stessi passaggi della pubblicazione su VHosting (.github/workflows/deploy-ftp.yml usa questo script):
   1. copia i file del repository (solo quelli versionati), esclusi documenti interni e strumenti;
   2. crea le versioni leggere delle foto (-900) e controlla che quelle citate in index.html esistano;
   3. genera la versione inglese (en/index.html) da i18n/traduzioni.csv;
@@ -53,7 +53,7 @@ missing = [m for m in sorted(set(re.findall(r'assets/img/[A-Za-z0-9_-]+-900\.jpg
 if missing:
     sys.exit('Manca: ' + ', '.join(missing))
 
-open(os.path.join(OUT, '.nojekyll'), 'w').close()      # serve solo a GitHub Pages, sugli altri hosting è innocuo
+open(os.path.join(OUT, '.nojekyll'), 'w').close()      # serviva a GitHub Pages, sugli altri hosting è innocuo
 run(sys.executable, 'tools/i18n.py', 'build', '--out', OUT)
 
 V = (os.environ.get('GITHUB_SHA') or subprocess.run(['git', 'rev-parse', 'HEAD'], cwd=ROOT, capture_output=True).stdout.decode()).strip()[:7] or 'dev'

@@ -1,7 +1,7 @@
 """Crea le versioni leggere (-900.jpg, 900 px di larghezza) delle foto in assets/img.
 Le foto in index.html usano srcset: il telefono sceglie la versione -900, il desktop quella grande.
 
-Parte da solo a ogni pubblicazione (vedi .github/workflows/pages.yml), quindi basta sostituire la foto originale
+Parte da solo a ogni pubblicazione (vedi .github/workflows/deploy-ftp.yml), quindi basta sostituire la foto originale
 mantenendo il nome: la versione leggera si rigenera da sola. In locale (per provare il sito):
     python tools/make-variants.py        (serve Pillow: pip install pillow)
 

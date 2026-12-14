@@ -17,7 +17,7 @@ Note da Plesk (utili se serve rifarlo):
 - Dalla pagina `/admin/` ognuno cambia la propria password; per reimpostare quella di un utente che non riesce più ad entrare si rifà la procedura di `create-admin.php` (vedi README).
 
 Ancora da fare:
-1. Spegnere GitHub Pages nelle impostazioni del repo (Settings → Pages → Unpublish, serve l'account `scriptdifau`: libera anche il dominio personalizzato) ed eliminare il progetto Supabase `kmjaocqnzkqdfcgymbcl` (irreversibile).
+1. Spegnere GitHub Pages nelle impostazioni del repo (Settings → Pages → Unpublish, serve l'account `scriptdifau`: libera anche il dominio personalizzato) (il progetto Supabase è già stato eliminato).
 2. Cambiare la password della casella `info@` su DirectAdmin prima di usarla (era comparsa in uno screenshot); quella di `sales@` è nel gestore di password di Fausto.
 3. Wix: il Pacchetto Premium del vecchio sito (pagato fino al 30 settembre 2028, nessun rimborso) si può disdire quando i clienti sono sicuri; **non disdire l'abbonamento «Dominio»** (prossimo addebito 13 luglio 2027, ciclo di 3 anni; il dominio scade il 12 agosto 2027).
 4. Trasferimento del dominio a VHosting (solo se i clienti lo vogliono): non è incluso nel piano, il costo si vede solo inserendo dominio e codice EPP nel carrello di VHosting (`clients.vhosting.com/cart.php?a=add&domain=transfer`); prima va chiesto a VHosting. Servono il codice EPP (lo ottiene chi è titolare dell'account Wix) e la copia di tutti i record DNS (A, MX, SPF, CNAME `s1/s2/sel1._domainkey`, `autodiscover`, SendGrid `sg`, Bing, `en`/`it`/`m`) nella nuova zona **prima** del trasferimento.
@@ -33,7 +33,7 @@ Modifiche semplici: su GitHub si apre il file con la matita (Edit) per i testi, 
 ## Accessi e proprietà (gestiti da Fausto, i clienti non devono fare nulla)
 - GitHub: repository `scriptdifau/fuzia` (pubblico); contiene il sito e i workflow di pubblicazione.
 - VHosting: hosting del sito, database delle notizie (MariaDB) e foto caricate (`uploads/`); pannelli Plesk (`https://web.saturno.vhosting-it.com:8443`) e area clienti (`clients.vhosting.com`); account da intestare ai clienti.
-- Supabase: **dismesso** (progetto `kmjaocqnzkqdfcgymbcl`, da eliminare dopo qualche giorno di prova).
+- Supabase: **dismesso ed eliminato** il 14 dicembre 2026 (progetto `kmjaocqnzkqdfcgymbcl`).
 - Cloudflare: account con Web Analytics per `www.fuziajammali.com`.
 - Dominio e DNS: Wix (clienti, account con PayPal). Posta: Microsoft (clienti).
 - Le credenziali non stanno nel repository.

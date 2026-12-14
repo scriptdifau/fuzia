@@ -63,7 +63,7 @@ Le card della sezione «Press» si leggono da `api/news.php` (elenco pubblico de
 - **Prova in locale**: `python tools/api-test/prova.py` costruisce il sito, avvia il server integrato di PHP con un database SQLite temporaneo e prova tutte le azioni (accesso, blocco, CRUD, upload, riordino); serve PHP con `pdo_sqlite`, `gd` e `mbstring` e Pillow.
 - **Backup**: il database e la cartella `uploads/` vanno salvati insieme (VHosting fa backup giornalieri per 14 giorni; consigliato anche un export periodico da phpMyAdmin).
 - Le notizie non sono tradotte in inglese (servirebbero colonne `_en` e un aggiornamento di `/admin/`).
-- **Storia**: fino a dicembre 2026 le notizie stavano su Supabase (progetto `kmjaocqnzkqdfcgymbcl`). Dopo il passaggio il progetto va eliminato dal pannello Supabase (se non l'hai già fatto).
+- **Storia**: fino a dicembre 2026 le notizie stavano su Supabase (progetto `kmjaocqnzkqdfcgymbcl`). Il progetto è stato eliminato il 14 dicembre 2026.
 
 ## Versione inglese
 - I testi traducibili sono marcati con `data-i18n="chiave"` (testo) o `data-i18n-attr="attributo:chiave"` (es. segnaposto, `content`, `href`); i messaggi di `js/main.js` sono scritti `T(chiave, testo italiano)`.

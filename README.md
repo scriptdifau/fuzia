@@ -30,7 +30,7 @@ PROMEMORIA.md       stato del progetto e note tecniche
 ## Come si lavora e si pubblica
 1. Si parte da `main` aggiornato su un ramo di lavoro.
 2. Si apre una pull request (anche in bozza); chi gestisce il sito clicca "Ready for review", poi "Merge pull request" e "Confirm merge".
-3. **Pubblicazione**: finché il sito è su GitHub Pages, a ogni unione in `main` il workflow `.github/workflows/pages.yml` lo pubblica (circa un minuto; senza `api/`, che richiede PHP: le notizie vengono da `data/news.json`). Sull'hosting VHosting si carica con il workflow manuale `deploy-ftp.yml` (vedi «Hosting tradizionale») dopo ogni unione in `main`.
+3. **Pubblicazione**: il sito è su VHosting e **non si aggiorna da solo** dopo l'unione in `main`: si avvia a mano il workflow `deploy-ftp.yml` (Actions → «Pubblica su hosting tradizionale (FTP)» → Run workflow su `main`; vedi «Hosting tradizionale»). GitHub Pages non è più usato (dicembre 2026).
 
 **Cache**: a ogni pubblicazione il workflow aggiunge `?v=<codice>` ai riferimenti a stili, script e immagini. La pagina `index.html` può però restare in cache fino a ~10 minuti: ricaricare con Ctrl+Maiusc+R (Cmd+Maiusc+R su Mac) o finestra privata.
 
@@ -63,7 +63,7 @@ Le card della sezione «Press» si leggono da `api/news.php` (elenco pubblico de
 - **Prova in locale**: `python tools/api-test/prova.py` costruisce il sito, avvia il server integrato di PHP con un database SQLite temporaneo e prova tutte le azioni (accesso, blocco, CRUD, upload, riordino); serve PHP con `pdo_sqlite`, `gd` e `mbstring` e Pillow.
 - **Backup**: il database e la cartella `uploads/` vanno salvati insieme (VHosting fa backup giornalieri per 14 giorni; consigliato anche un export periodico da phpMyAdmin).
 - Le notizie non sono tradotte in inglese (servirebbero colonne `_en` e un aggiornamento di `/admin/`).
-- **Storia**: fino a dicembre 2026 le notizie stavano su Supabase (progetto `kmjaocqnzkqdfcgymbcl`). Dopo il passaggio il progetto si può eliminare dal pannello Supabase.
+- **Storia**: fino a dicembre 2026 le notizie stavano su Supabase (progetto `kmjaocqnzkqdfcgymbcl`). Dopo il passaggio il progetto va eliminato dal pannello Supabase (se non l'hai già fatto).
 
 ## Versione inglese
 - I testi traducibili sono marcati con `data-i18n="chiave"` (testo) o `data-i18n-attr="attributo:chiave"` (es. segnaposto, `content`, `href`); i messaggi di `js/main.js` sono scritti `T(chiave, testo italiano)`.
@@ -90,13 +90,13 @@ Il sito è statico: basta caricare il contenuto di `_site/` nella cartella pubbl
 - **Caricamento automatico**: workflow `.github/workflows/deploy-ftp.yml`, da avviare a mano da Actions. Prima si inseriscono in Settings → Secrets and variables → Actions i segreti `FTP_HOST` (con il tipo di connessione, es. `sftp://server.hosting.it`), `FTP_USER`, `FTP_PASSWORD`, `FTP_DIR`. Non serve alcun file con le credenziali nel repository. L'opzione «cancella file vecchi» elimina dal server quanto non è più nel sito: usarla solo se la cartella contiene soltanto il sito. Se il certificato dell'FTP non corrisponde al nome del server (succede su alcuni hosting) il caricamento si ferma: usare il nome host indicato dal fornitore, o impostare `ssl:verify-certificate` secondo le sue indicazioni.
 - **`.htaccess`** (in radice, valido per Apache/LiteSpeed): porta tutto su `https://www.fuziajammali.com` (HTTP e dominio senza www), comprime, imposta la cache (stili, script, immagini 1 anno grazie a `?v=`; pagine sempre ricontrollate) e alcune intestazioni di sicurezza. Se l'hosting è Nginx va tradotto.
 - **Requisiti dell'hosting**: spazio ≥ 1 GB (il sito pesa ~55 MB), HTTPS gratuito (Let's Encrypt), server in Europa, accesso FTPS/SFTP, `.htaccess` abilitato, **PHP 8.1+ e un database MariaDB/MySQL** per le notizie (vedi «Installazione sul server»). Il caricamento non tocca mai `api/config.php` né `uploads/`.
-- **Passaggio dal sito attuale**: creare il database e `api/config.php`, caricare e provare il sito sull'indirizzo provvisorio dell'hosting (anche `/admin/`); cambiare i DNS di `www` (e del dominio senza www) verso l'hosting senza toccare MX, SPF e verifiche; attivare HTTPS; aggiornare le policy; quando tutto funziona disattivare GitHub Pages (Settings → Pages) e togliere il dominio personalizzato. Il token Cloudflare e Supabase non cambiano perché l'indirizzo pubblico resta lo stesso.
+- **Passaggio dal sito attuale**: creare il database e `api/config.php`, caricare e provare il sito sull'indirizzo provvisorio dell'hosting (anche `/admin/`); cambiare i DNS di `www` (e del dominio senza www) verso l'hosting senza toccare MX, SPF e verifiche; attivare HTTPS; aggiornare le policy; quando tutto funziona disattivare GitHub Pages (Settings → Pages) e togliere il dominio personalizzato (fatto a dicembre 2026). Il token Cloudflare non cambia perché l'indirizzo pubblico resta lo stesso.
 
 ## SEO
 Titolo, descrizione, `canonical`, `hreflang` it/en, Open Graph con `og.jpg`, favicon (48, 192, apple-touch), dati strutturati `Organization` in `index.html`; `robots.txt` (esclude `/admin/`) e `sitemap.xml` (home e `/en/`). Le pagine legali e `/admin/` sono `noindex`. In Google Search Console aggiungere `https://www.fuziajammali.com/` e inviare la sitemap.
 
 ## Dominio e posta
-- Il dominio `fuziajammali.com` è registrato su Wix, che ne gestisce i DNS: `www` → CNAME `scriptdifau.github.io`; dominio senza www → quattro record A di GitHub Pages (`185.199.108.153` … `.111.153`). In GitHub Pages il dominio personalizzato è `www.fuziajammali.com` con HTTPS attivo.
+- Il dominio `fuziajammali.com` è registrato su Wix, che ne gestisce i DNS: `www` e dominio senza www → record A verso VHosting (`37.156.244.12`), dal 12 dicembre 2026 (prima puntavano a GitHub Pages).
 - La posta `info@fuziajammali.com` è su Microsoft (record MX `…pamx1.hotmail.com`, SPF `spf.protection.outlook.com`): **non toccare MX, SPF e le verifiche Google/Facebook** nei DNS.
 - Il proxy Cloudflare (nuvola arancione) non va attivato sul dominio senza rivedere le policy.
 - **Cambio hosting**: vedi la sezione «Hosting tradizionale (FTP)» qui sotto. Dopo un cambio aggiornare il nome dell'hosting nelle policy (privacy e cookie, IT/EN) e rivedere i DNS.
